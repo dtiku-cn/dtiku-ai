@@ -810,6 +810,7 @@ dependencies = [
  "axum",
  "derive_more",
  "fastembed",
+ "ndarray",
  "serde",
  "serde_json",
  "serde_with",

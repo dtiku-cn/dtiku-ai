@@ -21,3 +21,4 @@ serde_with = "3"
 anyhow = "1"
 fastembed = { version = "4.9", features = ["ort-load-dynamic"] }
 derive_more = { version = "2", features = ["deref", "deref_mut"] }
+ndarray = "0.16"

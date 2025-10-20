@@ -2,9 +2,10 @@ mod config;
 mod plugins;
 mod service;
 
-use crate::service::embedding::EmbeddingServiceImpl;
+use crate::service::embedding::{DistanceMetric, EmbeddingServiceImpl};
 use axum::{extract::Multipart, response::IntoResponse, Json};
 use plugins::fastembed::EmbeddingPlugin;
+use serde::Deserialize;
 use spring::App;
 use spring_web::{
     axum,
@@ -38,6 +39,26 @@ async fn batch_text_embedding(
     Json(texts): Json<Vec<String>>,
 ) -> Result<impl IntoResponse> {
     Ok(Json(embedding.batch_text_embedding(texts).await?))
+}
+
+#[derive(Debug, Deserialize)]
+struct SimilarityQuery {
+    algo: DistanceMetric,
+    text1: String,
+    text2: String,
+}
+
+// #[axum::debug_handler]
+#[post("/text_similarity")]
+async fn text_similarity(
+    Component(embedding): Component<EmbeddingServiceImpl>,
+    Json(query): Json<SimilarityQuery>,
+) -> Result<impl IntoResponse> {
+    Ok(Json(
+        embedding
+            .text_similarity(&query.text1, &query.text2, query.algo)
+            .await?,
+    ))
 }
 
 // #[axum::debug_handler]
