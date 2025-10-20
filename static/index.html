@@ -25,6 +25,24 @@
 </section>
 
 <section>
+  <h2>文本相似度计算</h2>
+  <label for="algo">选择算法:</label>
+  <select id="algo">
+    <option value="Euclidean">欧几里得距离 (L2)</option>
+    <option value="Cosine" selected>余弦距离</option>
+  </select>
+
+  <label for="text1">文本 1:</label>
+  <textarea id="text1" rows="2" placeholder="输入第一个文本"></textarea>
+
+  <label for="text2">文本 2:</label>
+  <textarea id="text2" rows="2" placeholder="输入第二个文本"></textarea>
+
+  <button onclick="callTextSimilarity()">计算相似度</button>
+  <pre id="similarityResult"></pre>
+</section>
+
+<section>
   <h2>批量文本 Embedding</h2>
   <label for="batchText">输入 JSON 数组文本（示例：["文本1","文本2"]）:</label>
   <textarea id="batchText" rows="4" placeholder='["文本1", "文本2"]'></textarea>
@@ -107,6 +125,27 @@
       const resp = await fetch(baseUrl + '/img_embedding', {
         method: 'POST',
         body: formData,
+      });
+      if (!resp.ok) throw new Error(`HTTP错误 ${resp.status}`);
+      const data = await resp.json();
+      resEl.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      resEl.textContent = '请求失败: ' + e.message;
+    }
+  }
+
+  async function callTextSimilarity() {
+    const algo = document.getElementById('algo').value;
+    const text1 = document.getElementById('text1').value.trim();
+    const text2 = document.getElementById('text2').value.trim();
+    const resEl = document.getElementById('similarityResult');
+    if (!text1 || !text2) return alert('请填写两个文本');
+    resEl.textContent = '请求中...';
+    try {
+      const resp = await fetch(baseUrl + '/text_similarity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ algo, text1, text2 }),
       });
       if (!resp.ok) throw new Error(`HTTP错误 ${resp.status}`);
       const data = await resp.json();
